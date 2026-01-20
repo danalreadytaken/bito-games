@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bito Games</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-orbitron { font-family: 'Orbitron', sans-serif; }
+    .font-rajdhani { font-family: 'Rajdhani', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
+    }
+    
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(0, 255, 136, 0.3); }
+      50% { border-color: rgba(0, 255, 136, 0.8); }
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-float { animation: float 3s ease-in-out infinite; }
+    .animate-glow { animation: glow 2s ease-in-out infinite; }
+    .animate-pulse-border { animation: pulse-border 2s ease-in-out infinite; }
+    .animate-slideIn { animation: slideIn 0.5s ease-out forwards; }
+    
+    .game-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .game-card:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    .neon-text {
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5), 0 0 20px rgba(0, 255, 136, 0.3);
+    }
+    
+    .glass-effect {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+    }
+    
+    .gradient-border {
+      position: relative;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    }
+    
+    .gradient-border::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 2px;
+      background: linear-gradient(135deg, #00ff88, #00d4ff, #ff00aa);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    
+    .scrollbar-custom::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00ff88, #00d4ff);
+      border-radius: 3px;
+    }
+    
+    .category-chip {
+      transition: all 0.2s ease;
+    }
+    
+    .category-chip:hover, .category-chip.active {
+      background: linear-gradient(135deg, #00ff88, #00d4ff);
+      color: #0f172a;
+    }
+    
+    .modal-overlay {
+      backdrop-filter: blur(8px);
+    }
+    
+    .input-glow:focus {
+      box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.3);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full overflow-auto scrollbar-custom" style="background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 50%, #1a1f2e 100%);"><!-- Navigation -->
+   <nav class="glass-effect sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center animate-float">
+       <svg class="w-6 h-6 text-slate-900" fill="currentColor" viewbox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+       </svg>
+      </div>
+      <h1 id="nav-title" class="font-orbitron text-xl font-bold text-white neon-text">GameHub</h1>
+     </div>
+     <div class="flex items-center gap-3"><button onclick="showUploadModal()" class="px-4 py-2 rounded-xl font-rajdhani font-semibold text-slate-900 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition-all flex items-center gap-2">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+       </svg><span class="hidden sm:inline">Upload Game</span> </button>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section class="relative px-4 py-12 md:py-20 overflow-hidden">
+    <div class="absolute inset-0 overflow-hidden">
+     <div class="absolute top-20 left-10 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl"></div>
+     <div class="absolute bottom-20 right-10 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl"></div>
+     <div class="absolute top-40 right-1/4 w-64 h-64 bg-purple-500/10 rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+     <h2 id="hero-title" class="font-orbitron text-3xl md:text-5xl lg:text-6xl font-black text-white mb-4 leading-tight">Discover &amp; Share <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400">Web Games</span></h2>
+     <p id="hero-subtitle" class="font-rajdhani text-lg md:text-xl text-slate-400 mb-8 max-w-2xl mx-auto">Join our community of game creators and players. Upload your web games, play amazing creations from others, and connect with fellow gaming enthusiasts.</p><!-- Search Bar -->
+     <div class="max-w-2xl mx-auto relative"><input type="text" id="search-input" placeholder="Search games..." class="w-full px-6 py-4 pl-14 rounded-2xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani text-lg focus:outline-none input-glow transition-all" oninput="filterGames()">
+      <svg class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div>
+    </div>
+   </section><!-- Stats Section -->
+   <section class="px-4 py-8">
+    <div class="max-w-5xl mx-auto grid grid-cols-3 gap-4">
+     <div class="glass-effect rounded-2xl p-4 md:p-6 text-center">
+      <div id="stat-games" class="font-orbitron text-2xl md:text-4xl font-bold text-emerald-400 neon-text">
+       0
+      </div>
+      <div class="font-rajdhani text-slate-400 text-sm md:text-base">
+       Games
+      </div>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 md:p-6 text-center">
+      <div id="stat-plays" class="font-orbitron text-2xl md:text-4xl font-bold text-cyan-400">
+       0
+      </div>
+      <div class="font-rajdhani text-slate-400 text-sm md:text-base">
+       Total Plays
+      </div>
+     </div>
+     <div class="glass-effect rounded-2xl p-4 md:p-6 text-center">
+      <div id="stat-creators" class="font-orbitron text-2xl md:text-4xl font-bold text-purple-400">
+       0
+      </div>
+      <div class="font-rajdhani text-slate-400 text-sm md:text-base">
+       Creators
+      </div>
+     </div>
+    </div>
+   </section><!-- Categories -->
+   <section class="px-4 py-6">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex flex-wrap gap-2 justify-center" id="categories-container"><button onclick="setCategory('all')" class="category-chip active px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-emerald-500/30 text-emerald-400" data-category="all"> 🎮 All Games </button> <button onclick="setCategory('action')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="action"> ⚔️ Action </button> <button onclick="setCategory('puzzle')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="puzzle"> 🧩 Puzzle </button> <button onclick="setCategory('arcade')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="arcade"> 👾 Arcade </button> <button onclick="setCategory('adventure')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="adventure"> 🗺️ Adventure </button> <button onclick="setCategory('racing')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="racing"> 🏎️ Racing </button> <button onclick="setCategory('strategy')" class="category-chip px-4 py-2 rounded-full font-rajdhani font-semibold text-sm border border-slate-600 text-slate-400" data-category="strategy"> ♟️ Strategy </button>
+     </div>
+    </div>
+   </section><!-- Games Grid -->
+   <section class="px-4 py-8">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex items-center justify-between mb-6">
+      <h3 class="font-orbitron text-xl md:text-2xl font-bold text-white"><span class="text-emerald-400">▸</span> Game Library</h3><select id="sort-select" onchange="sortGames()" class="px-4 py-2 rounded-xl bg-slate-800/50 border border-slate-700 text-slate-300 font-rajdhani focus:outline-none input-glow"> <option value="newest">Newest First</option> <option value="popular">Most Popular</option> <option value="liked">Most Liked</option> </select>
+     </div><!-- Empty State -->
+     <div id="empty-state" class="hidden text-center py-16">
+      <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-slate-800/50 flex items-center justify-center">
+       <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg>
+      </div>
+      <h4 class="font-orbitron text-xl text-slate-400 mb-2">No Games Yet</h4>
+      <p class="font-rajdhani text-slate-500 mb-6">Be the first to upload a game to our community!</p><button onclick="showUploadModal()" class="px-6 py-3 rounded-xl font-rajdhani font-semibold text-slate-900 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition-all"> Upload Your First Game </button>
+     </div><!-- Games Grid -->
+     <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"><!-- Games will be rendered here -->
+     </div><!-- Loading State -->
+     <div id="loading-state" class="hidden text-center py-16">
+      <div class="w-16 h-16 mx-auto mb-4 border-4 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin"></div>
+      <p class="font-rajdhani text-slate-400">Loading games...</p>
+     </div>
+    </div>
+   </section><!-- Upload Modal -->
+   <div id="upload-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/80" onclick="hideUploadModal()"></div>
+    <div class="absolute inset-4 md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:w-full md:max-w-lg">
+     <div class="glass-effect rounded-3xl p-6 md:p-8 max-h-full overflow-auto">
+      <div class="flex items-center justify-between mb-6">
+       <h3 class="font-orbitron text-xl font-bold text-white">🎮 Upload Game</h3><button onclick="hideUploadModal()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+      <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
+       <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Game Title *</label> <input type="text" id="game-title" required maxlength="50" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani focus:outline-none input-glow" placeholder="Enter game title">
+       </div>
+       <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Game URL *</label> <input type="url" id="game-url" required class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani focus:outline-none input-glow" placeholder="https://your-game-url.com">
+        <p class="text-xs text-slate-500 mt-1">URL to your playable web game (must be HTTPS)</p>
+       </div>
+       <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Description *</label> <textarea id="game-desc" required maxlength="200" rows="3" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani focus:outline-none input-glow resize-none" placeholder="Describe your game..."></textarea>
+       </div>
+       <div class="grid grid-cols-2 gap-4">
+        <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Category *</label> <select id="game-category" required class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white font-rajdhani focus:outline-none input-glow"> <option value="">Select...</option> <option value="action">⚔️ Action</option> <option value="puzzle">🧩 Puzzle</option> <option value="arcade">👾 Arcade</option> <option value="adventure">🗺️ Adventure</option> <option value="racing">🏎️ Racing</option> <option value="strategy">♟️ Strategy</option> </select>
+        </div>
+        <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Your Name *</label> <input type="text" id="game-author" required maxlength="30" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani focus:outline-none input-glow" placeholder="Creator name">
+        </div>
+       </div>
+       <div><label class="block font-rajdhani font-semibold text-slate-300 mb-2">Game Thumbnail</label> <!-- Thumbnail Type Selector -->
+        <div class="flex gap-2 mb-3"><button type="button" onclick="setThumbnailType('emoji')" id="emoji-type-btn" class="flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-900 font-rajdhani font-semibold transition-all"> 😀 Emoji </button> <button type="button" onclick="setThumbnailType('image')" id="image-type-btn" class="flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 font-rajdhani font-semibold transition-all"> 🖼️ Image URL </button>
+        </div><!-- Emoji Selection -->
+        <div id="emoji-selector" class="space-y-2">
+         <div class="flex gap-2 flex-wrap"><button type="button" onclick="selectEmoji('🎮')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors ring-2 ring-emerald-400" data-emoji="🎮">🎮</button> <button type="button" onclick="selectEmoji('🕹️')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="🕹️">🕹️</button> <button type="button" onclick="selectEmoji('👾')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="👾">👾</button> <button type="button" onclick="selectEmoji('🚀')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="🚀">🚀</button> <button type="button" onclick="selectEmoji('⚔️')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="⚔️">⚔️</button> <button type="button" onclick="selectEmoji('🧩')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="🧩">🧩</button> <button type="button" onclick="selectEmoji('🏎️')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="🏎️">🏎️</button> <button type="button" onclick="selectEmoji('🎯')" class="emoji-btn w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-2xl transition-colors" data-emoji="🎯">🎯</button>
+         </div>
+        </div><!-- Image URL Input -->
+        <div id="image-url-input" class="hidden space-y-2"><input type="url" id="thumbnail-url" class="w-full px-4 py-3 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 font-rajdhani focus:outline-none input-glow" placeholder="https://example.com/thumbnail.jpg">
+         <p class="text-xs text-slate-500">Enter image URL (HTTPS only, recommended 16:9 ratio)</p><!-- Preview -->
+         <div id="thumbnail-preview" class="hidden">
+          <div class="aspect-video rounded-xl overflow-hidden bg-slate-800/50 border border-slate-700 relative"><img id="preview-img" class="w-full h-full object-cover" alt="Thumbnail preview" loading="lazy" onerror="this.style.display='none'; document.getElementById('preview-error').classList.remove('hidden')">
+           <div id="preview-error" class="hidden absolute inset-0 flex items-center justify-center text-slate-500 text-sm">
+            ❌ Failed to load image
+           </div>
+          </div>
+         </div>
+        </div><input type="hidden" id="game-emoji" value="🎮"> <input type="hidden" id="thumbnail-type" value="emoji">
+       </div>
+       <div id="upload-error" class="hidden p-3 rounded-xl bg-red-500/20 border border-red-500/30 text-red-400 font-rajdhani text-sm"></div><button type="submit" id="upload-btn" class="w-full py-4 rounded-xl font-rajdhani font-bold text-lg text-slate-900 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 transition-all disabled:opacity-50 disabled:cursor-not-allowed"> <span id="upload-btn-text">🚀 Publish Game</span> </button>
+      </form>
+     </div>
+    </div>
+   </div><!-- Play Modal -->
+   <div id="play-modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0 bg-slate-900/95"></div>
+    <div class="absolute inset-0 flex flex-col"><!-- Header -->
+     <div class="glass-effect px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3"><span id="play-emoji" class="text-2xl">����</span>
+       <div>
+        <h3 id="play-title" class="font-orbitron text-lg font-bold text-white"></h3>
+        <p id="play-author" class="font-rajdhani text-sm text-slate-400"></p>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><button onclick="likeCurrentGame()" id="like-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-rajdhani font-semibold text-pink-400 flex items-center gap-2 transition-colors">
+        <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg><span id="like-count">0</span> </button> <button onclick="hidePlayModal()" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-red-600 flex items-center justify-center text-slate-400 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+     </div><!-- Game Frame -->
+     <div class="flex-1 relative"><iframe id="game-frame" class="absolute inset-0 w-full h-full bg-slate-900" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+      <div id="frame-loading" class="absolute inset-0 flex items-center justify-center bg-slate-900">
+       <div class="text-center">
+        <div class="w-16 h-16 mx-auto mb-4 border-4 border-emerald-400/30 border-t-emerald-400 rounded-full animate-spin"></div>
+        <p class="font-rajdhani text-slate-400">Loading game...</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Toast -->
+   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="glass-effect px-6 py-3 rounded-2xl font-rajdhani font-semibold text-emerald-400 flex items-center gap-2 animate-slideIn">
+     <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
+     </svg><span id="toast-text"></span>
+    </div>
+   </div>
+  </div>
+  <script>
+    // State
+    let allGames = [];
+    let filteredGames = [];
+    let currentCategory = 'all';
+    let currentSort = 'newest';
+    let currentPlayingGame = null;
+    let selectedEmoji = '🎮';
+    let thumbnailType = 'emoji';
+    
+    // Default config
+    const defaultConfig = {
+      site_title: 'Bito Games',
+      hero_title: 'Discover & Share Web Games',
+      hero_subtitle: 'Join our community of game creators and players. Upload your web games, play amazing creations from others, and connect with fellow gaming enthusiasts.',
+      primary_color: '#00ff88',
+      secondary_color: '#0f172a',
+      text_color: '#ffffff',
+      accent_color: '#00d4ff',
+      card_color: '#1e293b'
+    };
+    
+    // Config reference
+    let config = { ...defaultConfig };
+    
+    // Data handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allGames = data.filter(d => d.type === 'game');
+        updateStats();
+        applyFilters();
+      }
+    };
+    
+    // Initialize
+    async function init() {
+      showLoading(true);
+      
+      // Init Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...defaultConfig, ...newConfig };
+            applyConfig();
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [
+              {
+                get: () => cfg.primary_color || defaultConfig.primary_color,
+                set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+              },
+              {
+                get: () => cfg.secondary_color || defaultConfig.secondary_color,
+                set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+              },
+              {
+                get: () => cfg.text_color || defaultConfig.text_color,
+                set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+              },
+              {
+                get: () => cfg.accent_color || defaultConfig.accent_color,
+                set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+              },
+              {
+                get: () => cfg.card_color || defaultConfig.card_color,
+                set: (v) => { config.card_color = v; window.elementSdk.setConfig({ card_color: v }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['site_title', cfg.site_title || defaultConfig.site_title],
+            ['hero_title', cfg.hero_title || defaultConfig.hero_title],
+            ['hero_subtitle', cfg.hero_subtitle || defaultConfig.hero_subtitle]
+          ])
+        });
+      }
+      
+      // Init Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to init data SDK');
+        }
+      }
+      
+      showLoading(false);
+      applyConfig();
+    }
+    
+    function applyConfig() {
+      const navTitle = document.getElementById('nav-title');
+      const heroTitle = document.getElementById('hero-title');
+      const heroSubtitle = document.getElementById('hero-subtitle');
+      
+      if (navTitle) navTitle.textContent = config.site_title || defaultConfig.site_title;
+      if (heroTitle) {
+        const title = config.hero_title || defaultConfig.hero_title;
+        heroTitle.innerHTML = title.replace(/(Web Games|Games)/gi, '<span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-purple-400">$1</span>');
+      }
+      if (heroSubtitle) heroSubtitle.textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+      
+      // Apply colors
+      document.documentElement.style.setProperty('--primary', config.primary_color || defaultConfig.primary_color);
+      document.documentElement.style.setProperty('--secondary', config.secondary_color || defaultConfig.secondary_color);
+      document.documentElement.style.setProperty('--text', config.text_color || defaultConfig.text_color);
+      document.documentElement.style.setProperty('--accent', config.accent_color || defaultConfig.accent_color);
+      document.documentElement.style.setProperty('--card', config.card_color || defaultConfig.card_color);
+    }
+    
+    function showLoading(show) {
+      const loading = document.getElementById('loading-state');
+      const grid = document.getElementById('games-grid');
+      const empty = document.getElementById('empty-state');
+      
+      if (show) {
+        loading.classList.remove('hidden');
+        grid.classList.add('hidden');
+        empty.classList.add('hidden');
+      } else {
+        loading.classList.add('hidden');
+      }
+    }
+    
+    function updateStats() {
+      const gamesCount = allGames.length;
+      const totalPlays = allGames.reduce((sum, g) => sum + (g.plays || 0), 0);
+      const creators = new Set(allGames.map(g => g.author)).size;
+      
+      document.getElementById('stat-games').textContent = gamesCount;
+      document.getElementById('stat-plays').textContent = formatNumber(totalPlays);
+      document.getElementById('stat-creators').textContent = creators;
+    }
+    
+    function formatNumber(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+      return num.toString();
+    }
+    
+    function applyFilters() {
+      const searchTerm = document.getElementById('search-input').value.toLowerCase();
+      
+      filteredGames = allGames.filter(game => {
+        const matchesCategory = currentCategory === 'all' || game.category === currentCategory;
+        const matchesSearch = !searchTerm || 
+          game.title.toLowerCase().includes(searchTerm) ||
+          game.description.toLowerCase().includes(searchTerm) ||
+          game.author.toLowerCase().includes(searchTerm);
+        return matchesCategory && matchesSearch;
+      });
+      
+      sortGames();
+    }
+    
+    function sortGames() {
+      currentSort = document.getElementById('sort-select').value;
+      
+      filteredGames.sort((a, b) => {
+        switch (currentSort) {
+          case 'popular':
+            return (b.plays || 0) - (a.plays || 0);
+          case 'liked':
+            return (b.likes || 0) - (a.likes || 0);
+          default:
+            return new Date(b.created_at) - new Date(a.created_at);
+        }
+      });
+      
+      renderGames();
+    }
+    
+    function filterGames() {
+      applyFilters();
+    }
+    
+    function setCategory(cat) {
+      currentCategory = cat;
+      
+      document.querySelectorAll('.category-chip').forEach(chip => {
+        if (chip.dataset.category === cat) {
+          chip.classList.add('active');
+          chip.classList.remove('border-slate-600', 'text-slate-400');
+          chip.classList.add('border-emerald-500/30', 'text-emerald-400');
+        } else {
+          chip.classList.remove('active');
+          chip.classList.add('border-slate-600', 'text-slate-400');
+          chip.classList.remove('border-emerald-500/30', 'text-emerald-400');
+        }
+      });
+      
+      applyFilters();
+    }
+    
+    function renderGames() {
+      const grid = document.getElementById('games-grid');
+      const empty = document.getElementById('empty-state');
+      
+      if (filteredGames.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      
+      grid.classList.remove('hidden');
+      empty.classList.add('hidden');
+      
+      grid.innerHTML = filteredGames.map((game, index) => `
+        <div class="game-card glass-effect rounded-2xl overflow-hidden cursor-pointer animate-slideIn" 
+             style="animation-delay: ${index * 50}ms"
+             onclick="playGame('${game.__backendId}')">
+          <div class="aspect-video bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-purple-500/10"></div>
+            ${game.thumbnail_type === 'image' && game.thumbnail_url ? 
+              `<img src="${escapeHtml(game.thumbnail_url)}" class="absolute inset-0 w-full h-full object-cover" alt="${escapeHtml(game.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden')">
+               <span class="text-6xl relative z-10 hidden">🎮</span>` :
+              `<span class="text-6xl relative z-10">${game.thumbnail || '🎮'}</span>`
+            }
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent"></div>
+            <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between">
+              <span class="px-2 py-1 rounded-lg bg-slate-800/80 text-xs font-rajdhani text-emerald-400 capitalize">
+                ${getCategoryEmoji(game.category)} ${game.category}
+              </span>
+              <span class="px-2 py-1 rounded-lg bg-slate-800/80 text-xs font-rajdhani text-cyan-400 flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                ${formatNumber(game.plays || 0)}
+              </span>
+            </div>
+          </div>
+          <div class="p-4">
+            <h4 class="font-orbitron font-bold text-white mb-1 truncate">${escapeHtml(game.title)}</h4>
+            <p class="font-rajdhani text-sm text-slate-400 mb-3 line-clamp-2">${escapeHtml(game.description)}</p>
+            <div class="flex items-center justify-between">
+              <span class="font-rajdhani text-xs text-slate-500">by ${escapeHtml(game.author)}</span>
+              <div class="flex items-center gap-1 text-pink-400">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="font-rajdhani text-xs">${game.likes || 0}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function getCategoryEmoji(cat) {
+      const emojis = {
+        action: '⚔️',
+        puzzle: '🧩',
+        arcade: '👾',
+        adventure: '🗺️',
+        racing: '🏎️',
+        strategy: '♟️'
+      };
+      return emojis[cat] || '🎮';
+    }
+    
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+    
+    // Upload Modal
+    function showUploadModal() {
+      if (allGames.length >= 999) {
+        showToast('Maximum games limit reached (999)');
+        return;
+      }
+      document.getElementById('upload-modal').classList.remove('hidden');
+      document.getElementById('upload-form').reset();
+      document.getElementById('upload-error').classList.add('hidden');
+      document.getElementById('thumbnail-preview').classList.add('hidden');
+      setThumbnailType('emoji');
+      selectEmoji('🎮');
+    }
+    
+    function hideUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+    }
+    
+    function setThumbnailType(type) {
+      thumbnailType = type;
+      document.getElementById('thumbnail-type').value = type;
+      
+      const emojiTypeBtn = document.getElementById('emoji-type-btn');
+      const imageTypeBtn = document.getElementById('image-type-btn');
+      const emojiSelector = document.getElementById('emoji-selector');
+      const imageUrlInput = document.getElementById('image-url-input');
+      
+      if (type === 'emoji') {
+        emojiTypeBtn.className = 'flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-900 font-rajdhani font-semibold transition-all';
+        imageTypeBtn.className = 'flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 font-rajdhani font-semibold transition-all';
+        emojiSelector.classList.remove('hidden');
+        imageUrlInput.classList.add('hidden');
+      } else {
+        imageTypeBtn.className = 'flex-1 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-900 font-rajdhani font-semibold transition-all';
+        emojiTypeBtn.className = 'flex-1 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 font-rajdhani font-semibold transition-all';
+        imageUrlInput.classList.remove('hidden');
+        emojiSelector.classList.add('hidden');
+      }
+    }
+    
+    function selectEmoji(emoji) {
+      selectedEmoji = emoji;
+      document.getElementById('game-emoji').value = emoji;
+      document.querySelectorAll('.emoji-btn').forEach(btn => {
+        if (btn.dataset.emoji === emoji) {
+          btn.classList.add('ring-2', 'ring-emerald-400');
+        } else {
+          btn.classList.remove('ring-2', 'ring-emerald-400');
+        }
+      });
+    }
+    
+    // Preview thumbnail image
+    document.addEventListener('DOMContentLoaded', () => {
+      const thumbnailUrlInput = document.getElementById('thumbnail-url');
+      if (thumbnailUrlInput) {
+        thumbnailUrlInput.addEventListener('input', (e) => {
+          const url = e.target.value.trim();
+          const preview = document.getElementById('thumbnail-preview');
+          const previewImg = document.getElementById('preview-img');
+          const previewError = document.getElementById('preview-error');
+          
+          if (url && url.startsWith('https://')) {
+            preview.classList.remove('hidden');
+            previewError.classList.add('hidden');
+            previewImg.style.display = 'block';
+            previewImg.src = url;
+          } else {
+            preview.classList.add('hidden');
+          }
+        });
+      }
+    });
+    
+    async function handleUpload(e) {
+      e.preventDefault();
+      
+      const btn = document.getElementById('upload-btn');
+      const btnText = document.getElementById('upload-btn-text');
+      const errorEl = document.getElementById('upload-error');
+      
+      const title = document.getElementById('game-title').value.trim();
+      const url = document.getElementById('game-url').value.trim();
+      const desc = document.getElementById('game-desc').value.trim();
+      const category = document.getElementById('game-category').value;
+      const author = document.getElementById('game-author').value.trim();
+      const thumbType = document.getElementById('thumbnail-type').value;
+      const thumbUrl = document.getElementById('thumbnail-url').value.trim();
+      
+      // Validate URL
+      if (!url.startsWith('https://')) {
+        errorEl.textContent = 'Game URL must use HTTPS for security';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      
+      // Validate thumbnail URL if image type
+      if (thumbType === 'image' && thumbUrl && !thumbUrl.startsWith('https://')) {
+        errorEl.textContent = 'Thumbnail URL must use HTTPS for security';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      
+      btn.disabled = true;
+      btnText.textContent = '⏳ Publishing...';
+      errorEl.classList.add('hidden');
+      
+      try {
+        const gameData = {
+          type: 'game',
+          title,
+          game_url: url,
+          description: desc,
+          category,
+          author,
+          thumbnail: selectedEmoji,
+          thumbnail_type: thumbType,
+          thumbnail_url: thumbType === 'image' ? thumbUrl : '',
+          plays: 0,
+          likes: 0,
+          created_at: new Date().toISOString()
+        };
+        
+        const result = await window.dataSdk.create(gameData);
+        
+        if (result.isOk) {
+          hideUploadModal();
+          showToast('Game published successfully! 🎉');
+        } else {
+          errorEl.textContent = 'Failed to publish game. Please try again.';
+          errorEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorEl.textContent = 'An error occurred. Please try again.';
+        errorEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = '🚀 Publish Game';
+      }
+    }
+    
+    // Play Modal
+    async function playGame(gameId) {
+      const game = allGames.find(g => g.__backendId === gameId);
+      if (!game) return;
+      
+      currentPlayingGame = game;
+      
+      document.getElementById('play-title').textContent = game.title;
+      document.getElementById('play-author').textContent = `by ${game.author}`;
+      document.getElementById('play-emoji').textContent = game.thumbnail || '🎮';
+      document.getElementById('like-count').textContent = game.likes || 0;
+      
+      const frame = document.getElementById('game-frame');
+      const loading = document.getElementById('frame-loading');
+      
+      loading.classList.remove('hidden');
+      frame.src = '';
+      
+      document.getElementById('play-modal').classList.remove('hidden');
+      
+      // Load game
+      setTimeout(() => {
+        frame.src = game.game_url;
+        frame.onload = () => {
+          loading.classList.add('hidden');
+        };
+      }, 100);
+      
+      // Increment plays
+      if (window.dataSdk) {
+        await window.dataSdk.update({
+          ...game,
+          plays: (game.plays || 0) + 1
+        });
+      }
+    }
+    
+    function hidePlayModal() {
+      document.getElementById('play-modal').classList.add('hidden');
+      document.getElementById('game-frame').src = '';
+      currentPlayingGame = null;
+    }
+    
+    async function likeCurrentGame() {
+      if (!currentPlayingGame || !window.dataSdk) return;
+      
+      const btn = document.getElementById('like-btn');
+      btn.disabled = true;
+      
+      const newLikes = (currentPlayingGame.likes || 0) + 1;
+      
+      const result = await window.dataSdk.update({
+        ...currentPlayingGame,
+        likes: newLikes
+      });
+      
+      if (result.isOk) {
+        currentPlayingGame.likes = newLikes;
+        document.getElementById('like-count').textContent = newLikes;
+        showToast('Thanks for the love! ❤️');
+      }
+      
+      btn.disabled = false;
+    }
+    
+    // Toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+    
+    // Init on load
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c0ae8ac22c1ce67',t:'MTc2ODg3MzY5OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
